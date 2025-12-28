@@ -92,6 +92,8 @@ The project follows [Clean Architecture](https://blog.cleancoder.com/uncle-bob/2
 - **Proven Algorithm**: Used in Bitcoin mining and email spam prevention
 - **DDoS Resistant**: Attackers must perform significant computation per request
 
+📖 **[Read detailed algorithm selection rationale →](docs/POW_ALGORITHM_CHOICE.md)**
+
 **Complexity Examples:**
 - Difficulty 10: ~1,024 hash attempts (< 1ms)
 - Difficulty 15: ~32,768 hash attempts (~10ms)
@@ -286,32 +288,36 @@ services:
 
 ### Running Tests
 
-The project includes comprehensive unit tests for the PoW implementation and configuration.
+The project includes comprehensive unit tests and integration tests.
 
 ```bash
-# Run all tests
-go test ./...
+# Run all tests (unit + integration)
+go test ./... -timeout 60s
 
 # Run with coverage
-go test -v -cover ./...
+go test -v -cover ./... -timeout 60s
 
 # Run with Docker
 docker build -f Dockerfile.test -t wow-test .
 docker run --rm wow-test
 
-# Run specific package
-go test -v ./pkg/pow/hashcash/
-go test -v ./config/
+# Run only unit tests
+go test -v ./pkg/... ./config/
+
+# Run only integration tests
+go test -v ./test/integration/
 ```
 
 **Test Coverage:**
+
+**Unit Tests:**
 - **PoW Hashcash**: 96.8% coverage
   - NewPOW validation (complexity bounds)
   - Challenge generation and randomness
   - Solution verification (valid/invalid cases)
   - Solve function with multiple complexities
   - Hash functions and comparisons
-  - Integration tests (full cycle)
+  - Full cycle tests (generate → solve → verify)
   - Concurrent challenge generation
   - Benchmarks for performance testing
 
@@ -321,6 +327,16 @@ go test -v ./config/
   - Default values
   - Logger and PoW configuration
   - Context handling
+
+**Integration Tests** (test/integration/):
+- **Server-Client Flow**: Full end-to-end testing
+  - Successful quote retrieval
+  - Multiple concurrent clients (5 simultaneous)
+  - Invalid solution rejection
+  - Connection timeout handling
+  - Different PoW complexities (4, 8, 12, 16 bits)
+  - Graceful server shutdown
+  - Quote randomness verification
 
 ### Code Quality
 
